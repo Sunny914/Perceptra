@@ -10,7 +10,7 @@ A FastAPI service that turns local documents into a guarded, retrievable knowled
 
 [Overview](#overview) · [Architecture](#system-architecture) · [How it works](#how-perceptra-works) · [Getting started](#getting-started) · [API](#api-reference) · [Status](#current-implementation-status)
 
-**[Explore the complete technical architecture → `docs/architecture.md`](docs/architecture.md)**
+**[Explore the complete technical architecture → `technical-architecture.md`](technical-architecture.md)**
 
 </div>
 
@@ -112,7 +112,7 @@ graph TB
 
 </details>
 
-**[Explore the complete technical architecture → `docs/architecture.md`](docs/architecture.md)**
+**[Explore the complete technical architecture → `technical-architecture.md`](technical-architecture.md)**
 
 File-level walkthrough, state schema, ingestion sequence, observability coverage, and trade-offs live there — not in this README.
 
@@ -272,13 +272,13 @@ ui/app.py             Primary Streamlit chat
 evals/                Golden set, live pipeline, optional RAGAS UI
 tests/                Mocked API and helper tests
 DATA/                 Sample true / noisy documents for ingest
-docs/architecture.md  Full implementation reference
+technical-architecture.md  Full implementation reference
 Dockerfile            API and UI image (Python 3.12)
 docker-compose.yml    qdrant + api + ui
 .github/workflows     CI (ruff, pytest) and ECS CD templates
 ```
 
-Full file-level map and reading order: [`docs/architecture.md`](docs/architecture.md).
+Full file-level map and reading order: [`technical-architecture.md`](technical-architecture.md).
 
 ---
 
@@ -448,7 +448,7 @@ Add `-H "Authorization: Bearer <RAG_API_KEY>"` when that variable is set.
 - **Dataset:** `evals/golden_dataset.json` — 15 grounded questions across Kubernetes-style domains, plus 6 guardrail cases.
 - **Live capture:** each question hits `/query`; answers truncated to 300 characters for the judge; five source strings kept.
 - **Metrics (RAGAS extra):** faithfulness, answer relevancy, context precision, context recall, answer correctness, plus Jaccard tool correctness (no LLM).
-- **Tracing:** Logfire spans listed in `docs/architecture.md` §15. FastAPI auto-instrumentation is not wired (`instrument_fastapi` is not called).
+- **Tracing:** Logfire spans listed in `technical-architecture.md` §15. FastAPI auto-instrumentation is not wired (`instrument_fastapi` is not called).
 - **Metrics scrape:** `GET /metrics`.
 - **Errors:** failed LLM after retries → HTTP 500 with a generic message; Qdrant failure → empty context, generation still runs.
 
@@ -502,10 +502,10 @@ Prospective work, not a committed roadmap:
 
 | Document | Use it for |
 |---|---|
-| **[`docs/architecture.md`](docs/architecture.md)** | System map, parsers, ingest, graph state, LLM path, rails, eval, observability, deployment, gaps, interview reading order |
+| **[`technical-architecture.md`](technical-architecture.md)** | System map, parsers, ingest, graph state, LLM path, rails, eval, observability, deployment, gaps, interview reading order |
 | [`.env.example`](.env.example) | Variable names and comments |
 
-Older files under `DOCS/01_…`–`11_…` and root `ARCHITECTURE.md` still mention stacks the code does not use (for example FlashRank). **`docs/architecture.md` is the current reference.**
+Older files under `DOCS/01_…`–`11_…` and root `ARCHITECTURE.md` still mention stacks the code does not use (for example FlashRank). **`technical-architecture.md` is the current reference.**
 
 ---
 
