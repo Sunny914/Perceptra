@@ -62,35 +62,35 @@ The serving path is a **single-pass** graph (no cycles, no tool-calling swarm). 
 Ingestion and query are separate processes that share Qdrant. Observability sits beside both paths. Evaluation calls the live API; it is not a fourth runtime inside FastAPI.
 
 ```mermaid
-graph TB
-    subgraph ingest [CLI ingestion]
-        DOCS[DATA files] --> PARSE[Parsers]
-        PARSE --> CHUNK[chunk_text]
-        CHUNK --> EMB[Jina embeddings]
-        EMB --> QD[(Qdrant)]
+flowchart TB
+    subgraph ingest["CLI ingestion"]
+        DOCS["DATA files"] --> PARSE["Parsers"]
+        PARSE --> CHUNK["chunk_text"]
+        CHUNK --> EMB["Jina embeddings"]
+        EMB --> QD[("Qdrant")]
     end
 
-    subgraph query [Query path]
-        UI[Streamlit or curl] --> API[FastAPI POST /query]
-        API --> GR{NeMo input rails}
-        GR -->|blocked| UI
-        GR -->|pass| PL[Planner]
-        PL -->|conversational| RS[Responder]
-        PL -->|technical| RT[Retriever]
+    subgraph queryPath["Query path"]
+        UI["Streamlit or curl"] --> API["FastAPI POST /query"]
+        API --> GR{"NeMo input rails"}
+        GR -->|"blocked"| UI
+        GR -->|"pass"| PL["Planner"]
+        PL -->|"conversational"| RS["Responder"]
+        PL -->|"technical"| RT["Retriever"]
         RT --> QD
-        RT --> RR[Jina rerank]
+        RT --> RR["Jina rerank"]
         RR --> RS
-        RS --> PK[Portkey gpt-5-mini]
+        RS --> PK["Portkey gpt-5-mini"]
         RS --> UI
     end
 
-    subgraph eval [Operator evaluation]
-        GOLD[golden_dataset.json] --> PIPE[Live /query replay]
+    subgraph evalPath["Operator evaluation"]
+        GOLD["golden_dataset.json"] --> PIPE["Live /query replay"]
         PIPE --> API
-        PIPE --> RAGAS[RAGAS optional]
+        PIPE --> RAGAS["RAGAS optional"]
     end
 
-    OBS[Logfire · LangSmith · Prometheus]
+    OBS["Logfire / LangSmith / Prometheus"]
     API -.-> OBS
     PL -.-> OBS
     RT -.-> OBS
@@ -98,19 +98,16 @@ graph TB
     PARSE -.-> OBS
 ```
 
-<details>
-<summary>LangGraph topology (three nodes, one pass)</summary>
+LangGraph topology (three nodes, one pass):
 
 ```mermaid
-graph TB
-    START([POST /query after rails pass]) --> PL[planner]
-    PL -->|current_query is CONVERSATIONAL| RS[responder]
-    PL -->|otherwise| RT[retriever]
-    RT --> RS
-    RS --> END([JSON answer + plan + sources])
+flowchart TB
+    STARTNODE["POST /query after rails pass"] --> PLAN["planner"]
+    PLAN -->|"current_query is CONVERSATIONAL"| RESP["responder"]
+    PLAN -->|"otherwise"| RETR["retriever"]
+    RETR --> RESP
+    RESP --> FINISH["JSON answer + plan + sources"]
 ```
-
-</details>
 
 **[Explore the complete technical architecture → `technical-architecture.md`](technical-architecture.md)**
 
@@ -131,11 +128,11 @@ file on disk → parser by extension → UTF-8 text → paragraph chunks
 
 ```mermaid
 flowchart LR
-    A[DATA/] --> B[parse pdf/html/txt/docx/pptx]
-    B --> C[chunk 1500 chars]
-    C --> D[processed_data JSON]
-    C --> E[embed passages]
-    E --> F[(Qdrant cosine 1024)]
+    A["DATA/"] --> B["parse pdf/html/txt/docx/pptx"]
+    B --> C["chunk 1500 chars"]
+    C --> D["processed_data JSON"]
+    C --> E["embed passages"]
+    E --> F[("Qdrant cosine 1024")]
 ```
 
 | Stage | What happens |
